@@ -1,0 +1,53 @@
+# Transformer-base — the configuration from Vaswani et al. (2017), Table 3.
+# ~65M parameters. Needs a GPU; use configs/small.yaml on a laptop.
+experiment_name: transformer-base
+
+model:
+  d_model: 512
+  num_heads: 8
+  num_layers: 6
+  d_ff: 2048
+  max_seq_length: 128
+  dropout: 0.1
+  activation: relu
+  pre_norm: false
+  tie_embeddings: false
+
+data:
+  source: synthetic        # synthetic | parallel_text
+  task: copy               # copy | reverse | random
+  src_vocab_size: 5000
+  tgt_vocab_size: 5000
+  train_samples: 4096
+  valid_samples: 512
+  max_seq_length: 32
+  batch_size: 64
+  num_workers: 0
+  seed: 42
+
+training:
+  epochs: 20
+  lr: 0.0001
+  betas: [0.9, 0.98]
+  eps: 1.0e-9
+  weight_decay: 0.0
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  accumulation_steps: 1
+  scheduler: noam
+  warmup_steps: 4000
+  amp: false
+  device: auto
+  seed: 42
+  log_every: 20
+  checkpoint_dir: checkpoints/base
+  save_every: 1
+  keep_last: 3
+  early_stopping_patience: 5
+
+inference:
+  strategy: greedy
+  beam_size: 4
+  length_penalty: 0.6
+  max_new_tokens: 64
+  checkpoint: checkpoints/base/best.pt

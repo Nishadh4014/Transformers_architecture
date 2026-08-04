@@ -1,0 +1,58 @@
+# Real parallel-corpus training. Point the four paths at plain-text files
+# with one aligned sentence per line, then:
+#   python -m transformer.training.train --config configs/translation.yaml
+experiment_name: transformer-translation
+
+model:
+  d_model: 512
+  num_heads: 8
+  num_layers: 6
+  d_ff: 2048
+  max_seq_length: 128
+  dropout: 0.1
+  activation: relu
+  pre_norm: true
+  tie_embeddings: false
+
+data:
+  source: parallel_text
+  train_src: data/raw/train.de
+  train_tgt: data/raw/train.en
+  valid_src: data/raw/valid.de
+  valid_tgt: data/raw/valid.en
+  vocab_dir: data/processed
+  tokenizer: whitespace
+  lowercase: true
+  min_freq: 2
+  max_vocab_size: 32000
+  max_seq_length: 128
+  batch_size: 32
+  num_workers: 2
+  seed: 42
+
+training:
+  epochs: 30
+  lr: 0.0001
+  betas: [0.9, 0.98]
+  eps: 1.0e-9
+  weight_decay: 0.0001
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  accumulation_steps: 2
+  scheduler: noam
+  warmup_steps: 4000
+  amp: true
+  device: auto
+  seed: 42
+  log_every: 50
+  checkpoint_dir: checkpoints/translation
+  save_every: 1
+  keep_last: 3
+  early_stopping_patience: 5
+
+inference:
+  strategy: beam
+  beam_size: 4
+  length_penalty: 0.6
+  max_new_tokens: 128
+  checkpoint: checkpoints/translation/best.pt
