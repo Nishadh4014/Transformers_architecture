@@ -27,13 +27,13 @@ paper; the packaging matches how you'd ship a model in production.
 
 | | |
 |---|---|
-| 🧩 **Modular** | Attention, FFN, positional encoding, masking, blocks — each in its own file |
+| 🧩 **Modular** | Attention, FFN, positional encoding, masking, blocks, each in its own file |
 | 🔬 **Faithful** | Scaled dot-product attention, sinusoidal encodings, Noam LR schedule, label smoothing |
 | 🏗️ **Three pipelines** | Preprocessing → Training → Inference, each independently runnable |
 | ⚙️ **Config-driven** | YAML configs with typed dataclasses and CLI overrides |
 | 💾 **Production habits** | Checkpoint rotation, resume, early stopping, AMP, grad accumulation, gradient clipping |
 | ✅ **Tested** | 50+ pytest cases covering causality, masking, shapes, training convergence and decoding |
-| 🚀 **Zero-download demo** | Learnable synthetic tasks — clone and train in 60 seconds |
+| 🚀 **Zero-download demo** | Learnable synthetic tasks, clone and train in 60 seconds |
 
 ---
 
@@ -89,13 +89,13 @@ python examples/quickstart.py
 14:02:41 | INFO    | transformer | Training complete. Best checkpoint: checkpoints/small/best.pt
 ```
 
-Exact numbers vary by hardware and seed — the shape of the curve is what matters.
+Exact numbers vary by hardware and seed, the shape of the curve is what matters.
 
 </details>
 
 > [!TIP]
 > The default synthetic task is **copy** (target = source), which is genuinely learnable. If the
-> loss doesn't fall, something is wrong with your changes — that's the point of having it.
+> loss doesn't fall, something is wrong with your changes, that's the point of having it.
 
 ---
 
@@ -135,18 +135,18 @@ flowchart LR
 ```
 
 <details>
-<summary><b>🔍 Scaled dot-product attention — the one equation that matters</b></summary>
+<summary><b>🔍 Scaled dot-product attention, the one equation that matters</b></summary>
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
 
 Three things worth understanding:
 
-1. **Why the dot product?** $QK^\top$ is a similarity matrix — entry $(i, j)$ scores how much
+1. **Why the dot product?** $QK^\top$ is a similarity matrix, entry $(i, j)$ scores how much
    query position $i$ cares about key position $j$.
 2. **Why $\sqrt{d_k}$?** For large $d_k$, dot products grow in magnitude, pushing softmax into
    saturated regions where gradients vanish. Dividing by $\sqrt{d_k}$ keeps variance at ~1.
 3. **Why multiple heads?** One softmax produces one attention distribution. Splitting $d_{model}$
-   into $h$ subspaces lets the layer attend to syntax, coreference and position simultaneously —
+   into $h$ subspaces lets the layer attend to syntax, coreference and position simultaneously ,
    at the same total cost, since $d_k = d_{model}/h$.
 
 Implementation: [`src/transformer/model/attention.py`](src/transformer/model/attention.py)
@@ -154,7 +154,7 @@ Implementation: [`src/transformer/model/attention.py`](src/transformer/model/att
 </details>
 
 <details>
-<summary><b>🔍 Masking — the part everyone gets wrong</b></summary>
+<summary><b>🔍 Masking , the part everyone gets wrong</b></summary>
 
 Two masks, combined in the decoder. Convention in this repo: **`True` = attend, `False` = block**.
 
@@ -164,7 +164,7 @@ Two masks, combined in the decoder. Convention in this repo: **`True` = attend, 
 | Causal | `(1, 1, L, L)` | Stop position *i* from seeing positions > *i* |
 | Target | `(B, 1, L, L)` | `padding & causal`, used by decoder self-attention |
 
-Blocked scores are filled with `torch.finfo(dtype).min` rather than a hardcoded `-1e9` — the
+Blocked scores are filled with `torch.finfo(dtype).min` rather than a hardcoded `-1e9` , the
 latter silently breaks under fp16, where it overflows to `-inf` and produces NaN gradients.
 
 `test_decoder_is_causal` in [`tests/test_model.py`](tests/test_model.py) proves the property
@@ -175,12 +175,12 @@ Implementation: [`src/transformer/model/masking.py`](src/transformer/model/maski
 </details>
 
 <details>
-<summary><b>🔍 Positional encoding — why sinusoids</b></summary>
+<summary><b>🔍 Positional encoding, why sinusoids</b></summary>
 
 $$PE_{(pos,\,2i)} = \sin\!\left(\frac{pos}{10000^{2i/d_{model}}}\right) \qquad
 PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{model}}}\right)$$
 
-Self-attention is permutation-invariant — without this, "dog bites man" and "man bites dog" are
+Self-attention is permutation-invariant : without this, "dog bites man" and "man bites dog" are
 the same input. Sinusoids are chosen over learned embeddings because $PE_{pos+k}$ is a fixed
 linear function of $PE_{pos}$, so the model can learn *relative* offsets, and it extrapolates to
 sequences longer than any seen in training.
@@ -238,7 +238,7 @@ python scripts/prepare_toy_data.py --out-dir data/raw
 | Tokenizers | `data/tokenizer.py` | Whitespace (punctuation-aware) and character-level |
 | Vocabulary | `data/vocab.py` | Frequency-pruned, JSON-serialisable, fixed special-token ids |
 | Datasets | `data/dataset.py` | `SyntheticSeq2SeqDataset` (copy/reverse/random) and `ParallelTextDataset` |
-| Collation | `data/dataset.py` | Dynamic per-batch padding — no wasted compute on a global max length |
+| Collation | `data/dataset.py` | Dynamic per-batch padding  :no wasted compute on a global max length |
 | Assembly | `data/preprocessing.py` | `build_dataloaders(cfg) -> DataBundle` |
 
 Special token ids are fixed project-wide: `<pad>`=0, `<unk>`=1, `<bos>`=2, `<eos>`=3.
@@ -327,7 +327,7 @@ Three configs ship with the repo:
 |-----|---------|---------|
 | `source` | `synthetic` | `synthetic` or `parallel_text` |
 | `task` | `copy` | Synthetic task: `copy` / `reverse` / `random` |
-| `train_src` / `train_tgt` | — | Aligned text files for `parallel_text` |
+| `train_src` / `train_tgt` | - | Aligned text files for `parallel_text` |
 | `tokenizer` | `whitespace` | `whitespace` / `char` |
 | `min_freq` | 2 | Vocabulary frequency cutoff |
 | `max_vocab_size` | 32000 | Vocabulary cap |
@@ -464,7 +464,7 @@ x = torch.randn(2, 10, 512)
 
 out = attn(x, x, x, mask=make_causal_mask(10), need_weights=True)
 print(out.shape)                    # (2, 10, 512)
-print(attn.last_attention.shape)    # (2, 8, 10, 10) — per-head attention maps
+print(attn.last_attention.shape)    # (2, 8, 10, 10) , per-head attention maps
 ```
 
 </details>
@@ -516,13 +516,13 @@ mypy src
 - Vaswani et al. (2017), [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762)
 - Rush (2018), [*The Annotated Transformer*](https://nlp.seas.harvard.edu/2018/04/03/attention.html)
 - Xiong et al. (2020), [*On Layer Normalization in the Transformer Architecture*](https://arxiv.org/abs/2002.04745)
-- Wu et al. (2016), [*Google's Neural Machine Translation System*](https://arxiv.org/abs/1609.08144) — length penalty
+- Wu et al. (2016), [*Google's Neural Machine Translation System*](https://arxiv.org/abs/1609.08144): length penalty
 
 ---
 
 ## 📄 License
 
-MIT — see [LICENSE](LICENSE).
+MIT see [LICENSE](LICENSE).
 
 <div align="center">
 <sub>Built for learning. If it helped, a ⭐ is appreciated.</sub>
