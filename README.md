@@ -40,7 +40,7 @@ paper; the packaging matches how you'd ship a model in production.
 ## ⚡ Quickstart
 
 ```bash
-git clone https://github.com/your-username/transformer-from-scratch.git
+git clone https://github.com/Nishadh4014/transformer-from-scratch.git
 cd transformer-from-scratch
 
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
